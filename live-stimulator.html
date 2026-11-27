@@ -209,6 +209,9 @@
         <button class="pause" onclick="pauseSimulation()">
             ⏸ Pause
         </button>
+        <button class="reset" onclick="stopSimulation()">
+    ■ Stop Generator
+</button>
 
         <button class="reset" onclick="resetSimulation()">
             ↻ Reset
@@ -331,6 +334,56 @@ let timer = null;
 let energy = 0;
 
 const flowSlider = document.getElementById("flow");
+    let voltageHistory = [];
+
+function drawVoltageGraph(voltage) {
+    const canvas = document.getElementById("voltageGraph");
+    if (!canvas) return;
+
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width;
+    const h = canvas.height;
+
+    voltageHistory.push(voltage);
+    if (voltageHistory.length > 60) {
+        voltageHistory.shift();
+    }
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Draw graph grid
+    ctx.strokeStyle = "#444";
+    ctx.lineWidth = 1;
+
+    for (let i = 0; i <= 4; i++) {
+        let y = 20 + i * (h - 50) / 4;
+        ctx.beginPath();
+        ctx.moveTo(45, y);
+        ctx.lineTo(w - 15, y);
+        ctx.stroke();
+    }
+
+    // Draw voltage line
+    ctx.strokeStyle = "#16c784";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+
+    voltageHistory.forEach((value, index) => {
+        let x = 45 + index * (w - 60) / 59;
+        let y = h - 30 - (value / 12) * (h - 50);
+
+        if (index === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    });
+
+    ctx.stroke();
+
+    ctx.fillStyle = "white";
+    ctx.font = "14px Arial";
+    ctx.fillText("Voltage (V)", 10, 15);
+    ctx.fillText("12V", 10, 30);
+    ctx.fillText("0V", 15, h - 25);
+}
 
 function updateReadings() {
     let flow = Number(flowSlider.value);
@@ -442,6 +495,18 @@ function pauseSimulation() {
         "Simulation Paused";
 
     document.getElementById("turbine").classList.remove("spin");
+}
+    function stopSimulation() {
+    running = false;
+    clearInterval(timer);
+    timer = null;
+
+    document.getElementById("status").textContent =
+        "Generator Stopped";
+
+    document.getElementById("turbine").classList.remove("spin");
+
+    updateReadings();
 }
 
 function resetSimulation() {
