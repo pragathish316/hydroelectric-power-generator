@@ -333,13 +333,12 @@ let energy = 0;
 const flowSlider = document.getElementById("flow");
 
 function updateReadings() {
-    document.getElementById("waterStream").style.width =
-    flow + "%";
-
-document.getElementById("waterStatus").textContent =
-    "Water Flow: " + flow + "%";
-
     let flow = Number(flowSlider.value);
+
+    document.getElementById("waterStream").style.width = flow + "%";
+
+    document.getElementById("waterStatus").textContent =
+        "Water Flow: " + flow + "%";
 
     // Illustrative simulation model
     let rpm = flow * 12;
@@ -411,7 +410,7 @@ function startSimulation() {
     if (running) return;
 
     running = true;
-    updateReading();
+    updateReadings();
 
     document.getElementById("status").textContent =
         "Simulation Running";
